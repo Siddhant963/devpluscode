@@ -4,7 +4,9 @@ import { ASSETS } from "./assets";
 import { TEAM } from "./content";
 
 /** Public base URL (no trailing slash). Set APP_URL to the real domain in production. */
-export const siteUrl = () => (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
+const PROD_URL = "https://www.devpluscode.com";
+export const siteUrl = () =>
+  (process.env.APP_URL || (process.env.NODE_ENV === "production" ? PROD_URL : "http://localhost:3000")).replace(/\/$/, "");
 export const abs = (path: string) => `${siteUrl()}${path.startsWith("/") ? path : `/${path}`}`;
 
 /** Indexing is ON by default for any real (non-localhost) APP_URL. Set SEO_INDEXING=false to block crawlers (e.g. staging). */
