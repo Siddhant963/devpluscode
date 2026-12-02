@@ -7,7 +7,7 @@ export function Footer() {
     <footer className="mt-24 border-t border-border">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:justify-between">
         <div>
-          <Logo />
+          <Logo size={32} />
           <p className="mt-2 text-sm text-muted">{SITE.tagline}</p>
           <p className="mt-1 text-sm text-muted">Jabalpur, Madhya Pradesh, India</p>
         </div>

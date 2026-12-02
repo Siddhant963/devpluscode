@@ -1,5 +1,13 @@
-// TODO: replace with the original Dev+ Code logo file (public/brand/logo.*) once supplied.
-// The brief forbids redesigning the logo, so this is a plain text wordmark, not a new mark.
-export function Logo() {
-  return <span className="text-lg font-bold tracking-tight">Dev<span className="text-accent">+</span> Code</span>;
+import Image from "next/image";
+import { ASSETS } from "@/lib/assets";
+
+// The supplied logo has a white background, so it always sits on a white badge (readable in both themes).
+export function Logo({ size = 40, withName = true }: { size?: number; withName?: boolean }) {
+  const { src, alt } = ASSETS.logo;
+  return (
+    <span className="inline-flex items-center gap-2.5">
+      <Image src={src} alt={withName ? "" : alt} width={size} height={size} priority className="rounded-lg bg-white" />
+      {withName && <span className="text-lg font-bold tracking-tight">Dev<span className="text-accent">+</span> Code</span>}
+    </span>
+  );
 }

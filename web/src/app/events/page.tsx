@@ -3,11 +3,18 @@ import Link from "next/link";
 import { connectDB } from "@/lib/db";
 import { Event, EVENT_CATEGORIES } from "@/models/Event";
 import { EventCard } from "@/components/EventCard";
+import { buildMetadata } from "@/lib/seo";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 
-export const metadata: Metadata = { title: "Events", description: "Workshops, hackathons, meetups and more from Dev+ Code." };
 export const dynamic = "force-dynamic";
 
 type SP = { q?: string; category?: string; mode?: string; when?: string };
+// Filtered/search URLs are noindex and canonicalise to /events so they never compete as duplicates.
+export async function generateMetadata({ searchParams }: { searchParams: Promise<SP> }): Promise<Metadata> {
+  const filtered = Object.keys(await searchParams).length > 0;
+  return buildMetadata({ title: "Tech Events, Workshops & Hackathons in Jabalpur", path: "/events", noindex: filtered,
+    description: "Browse upcoming and past Dev+ Code events: AI workshops, automation, coding events and hackathons for students and developers." });
+}
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export default async function EventsPage({ searchParams }: { searchParams: Promise<SP> }) {
@@ -26,6 +33,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
+      <Breadcrumbs items={[{ name: "Events", path: "/events" }]} />
       <h1 className="text-3xl font-bold">Events</h1>
       <form className="mt-6 flex flex-wrap gap-3" role="search">
         <input name="q" defaultValue={sp.q} placeholder="Search by title" aria-label="Search events" className="input max-w-xs" />

@@ -5,6 +5,9 @@ import { getUser } from "@/lib/auth";
 import { Event } from "@/models/Event";
 import { RegisterPanel } from "@/components/RegisterPanel";
 import { regStatus } from "@/components/EventCard";
+import { buildMetadata, eventLd } from "@/lib/seo";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { JsonLd } from "@/components/JsonLd";
 
 export const dynamic = "force-dynamic";
 type P = { params: Promise<{ slug: string }> };
@@ -19,7 +22,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { slug } = await params;
   const e = await load(slug).catch(() => null);
   if (!e) return { title: "Event not found" };
-  return { title: e.title, description: String(e.description).slice(0, 160), openGraph: { title: e.title, type: "article" } };
+  return buildMetadata({ title: e.title, description: String(e.description).slice(0, 160), path: `/events/${e.slug}`, image: e.coverImage, type: "article" });
 }
 
 export default async function EventPage({ params }: P) {
@@ -31,7 +34,9 @@ export default async function EventPage({ params }: P) {
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-12">
-      <span className="rounded-full border border-accent/40 px-2.5 py-0.5 text-xs capitalize text-accent">{e.category}</span>
+      <Breadcrumbs items={[{ name: "Events", path: "/events" }, { name: e.title, path: `/events/${e.slug}` }]} />
+      <JsonLd data={eventLd(e)} />
+      <span className="rounded-full border border-accent/40 px-2.5 py-0.5 text-xs capitalize text-accent">{e.category}</span>{new Date(e.startsAt) < new Date() && <span className="ml-2 rounded-full border border-border px-2.5 py-0.5 text-xs text-muted">Past event</span>}
       <h1 className="mt-3 text-3xl font-bold">{e.title}</h1>
       <p className="mt-2 text-muted">
         {new Date(e.startsAt).toLocaleString("en-IN", { dateStyle: "full", timeStyle: "short" })} · <span className="capitalize">{e.mode}</span>{e.venue ? ` · ${e.venue}` : ""}

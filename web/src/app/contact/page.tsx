@@ -1,6 +1,7 @@
 import { ContactForm } from "@/components/ContactForm";
 import { SITE } from "@/lib/site";
-export const metadata = { title: "Contact" };
+import { buildMetadata } from "@/lib/seo";
+export const metadata = buildMetadata({ title: "Contact Dev+ Code", path: "/contact", description: "Reach Dev+ Code for collaboration, college partnerships, sponsorship or volunteering. Based in Jabalpur, Madhya Pradesh, India." });
 export default function Page() {
   return (
     <div className="mx-auto grid max-w-4xl gap-8 px-4 py-12 md:grid-cols-2">

@@ -1,36 +1,73 @@
 @import "tailwindcss";
 
+/* ---- Design tokens. Dark is the default; light is applied via data-theme="light". ---- */
 :root {
+  color-scheme: dark;
   --bg: #070b14;
-  --surface: #0d1424;
-  --border: #1c2740;
+  --bg-2: #0b1220;
+  --surface: rgb(16 24 44 / 0.62);
+  --surface-solid: #0d1424;
+  --border: rgb(148 163 184 / 0.16);
   --text: #f1f5f9;
-  --muted: #94a3b8;
+  --muted: #9aa8bd;
   --accent: #2dd4bf;
   --accent-2: #22d3ee;
+  --accent-3: #8b5cf6;
+  --accent-fg: #04111a;
+  --shadow: 0 10px 40px rgb(0 0 0 / 0.45);
+  --glow: 0 0 28px rgb(45 212 191 / 0.4);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f8fc;
+  --bg-2: #eaf0f8;
+  --surface: rgb(255 255 255 / 0.7);
+  --surface-solid: #ffffff;
+  --border: rgb(15 23 42 / 0.1);
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #0f766e;
+  --accent-2: #0e7490;
+  --accent-3: #6d28d9;
+  --accent-fg: #ffffff;
+  --shadow: 0 10px 40px rgb(15 23 42 / 0.1);
+  --glow: 0 0 24px rgb(15 118 110 / 0.25);
 }
 
 @theme inline {
   --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
   --color-text: var(--text);
   --color-surface: var(--surface);
+  --color-surface-solid: var(--surface-solid);
   --color-border: var(--border);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-2: var(--accent-2);
+  --color-accent-3: var(--accent-3);
+  --color-accent-fg: var(--accent-fg);
   --font-sans: var(--font-inter), system-ui, sans-serif;
 }
 
+html { scroll-behavior: smooth; }
 body { background: var(--bg); color: var(--text); font-family: var(--font-sans); }
-body::before {
+body::before { /* ambient light */
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(60rem 30rem at 50% -10%, rgb(45 212 191 / 0.12), transparent 70%);
+  background:
+    radial-gradient(55rem 28rem at 50% -8%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    radial-gradient(40rem 24rem at 100% 40%, color-mix(in srgb, var(--accent-3) 10%, transparent), transparent 70%);
 }
+.theme-anim, .theme-anim * { transition: background-color .35s ease, color .35s ease, border-color .35s ease !important; }
 
-@utility card { @apply rounded-2xl border border-border bg-surface/70 backdrop-blur; }
+@utility card { @apply rounded-2xl border border-border bg-surface backdrop-blur-xl shadow-[var(--shadow)]; }
 @utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent; }
-@utility btn-primary { @apply btn bg-accent text-bg hover:shadow-[0_0_24px_rgb(45_212_191/0.45)]; }
-@utility btn-ghost { @apply btn border border-border text-text hover:border-accent/60; }
-@utility input { @apply w-full rounded-xl border border-border bg-bg px-4 py-2.5 text-sm outline-none focus:border-accent; }
+@utility btn-primary { @apply btn bg-accent text-accent-fg hover:shadow-[var(--glow)]; }
+@utility btn-ghost { @apply btn border border-border bg-surface text-text backdrop-blur hover:border-accent; }
+@utility input { @apply w-full rounded-xl border border-border bg-surface-solid px-4 py-2.5 text-sm text-text outline-none focus:border-accent; }
+@utility gradient-text { @apply bg-linear-to-r from-accent via-accent-2 to-accent-3 bg-clip-text text-transparent; }
+@utility no-scrollbar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
 
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
