@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #070b14;
+  --surface: #0d1424;
+  --border: #1c2740;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #2dd4bf;
+  --accent-2: #22d3ee;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-text: var(--text);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+body { background: var(--bg); color: var(--text); font-family: var(--font-sans); }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(60rem 30rem at 50% -10%, rgb(45 212 191 / 0.12), transparent 70%);
+}
+
+@utility card { @apply rounded-2xl border border-border bg-surface/70 backdrop-blur; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent; }
+@utility btn-primary { @apply btn bg-accent text-bg hover:shadow-[0_0_24px_rgb(45_212_191/0.45)]; }
+@utility btn-ghost { @apply btn border border-border text-text hover:border-accent/60; }
+@utility input { @apply w-full rounded-xl border border-border bg-bg px-4 py-2.5 text-sm outline-none focus:border-accent; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

@@ -1,0 +1,18 @@
+import bcrypt from "bcryptjs";
+import mongoose from "mongoose";
+import { User } from "../src/models/User";
+
+async function main() {
+  const { MONGODB_URI, SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD } = process.env;
+  if (!MONGODB_URI || !SEED_ADMIN_EMAIL || !SEED_ADMIN_PASSWORD) throw new Error("Set MONGODB_URI, SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD");
+  if (SEED_ADMIN_PASSWORD.length < 12) throw new Error("SEED_ADMIN_PASSWORD must be at least 12 chars");
+  await mongoose.connect(MONGODB_URI);
+  const email = SEED_ADMIN_EMAIL.toLowerCase();
+  await User.updateOne({ email }, {
+    $set: { role: "super_admin", status: "active", emailVerified: true },
+    $setOnInsert: { name: "Super Admin", passwordHash: await bcrypt.hash(SEED_ADMIN_PASSWORD, 12) },
+  }, { upsert: true });
+  console.log(`Super admin ready: ${email}`);
+  await mongoose.disconnect();
+}
+main().catch((e) => { console.error(e.message); process.exit(1); });
