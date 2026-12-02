@@ -7,8 +7,8 @@ import { TEAM } from "./content";
 export const siteUrl = () => (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
 export const abs = (path: string) => `${siteUrl()}${path.startsWith("/") ? path : `/${path}`}`;
 
-/** Search engines may index only when explicitly enabled AND the URL is not local. Keeps staging/dev out of the index. */
-export const indexingAllowed = () => process.env.SEO_INDEXING === "true" && !/localhost|127\.0\.0\.1/.test(siteUrl());
+/** Indexing is ON by default for any real (non-localhost) APP_URL. Set SEO_INDEXING=false to block crawlers (e.g. staging). */
+export const indexingAllowed = () => process.env.SEO_INDEXING !== "false" && !/localhost|127\.0\.0\.1/.test(siteUrl());
 
 // TODO: replace with a designed 1200x630 social image; the supplied logo is only 200x200.
 export const DEFAULT_OG = { url: abs(ASSETS.logo.src), width: ASSETS.logo.width, height: ASSETS.logo.height, alt: ASSETS.logo.alt };

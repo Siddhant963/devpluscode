@@ -17,6 +17,7 @@ export function generateMetadata(): Metadata {
     title: { default: "Dev+ Code | Developer Community, Tech Events & Workshops in Jabalpur", template: "%s | Dev+ Code" },
     description: "Join Dev+ Code, a technology and developer community from Jabalpur, MP. Explore AI workshops, automation, hackathons, coding events, and opportunities for students and developers.",
     robots: indexingAllowed() ? { index: true, follow: true } : { index: false, follow: false },
+    verification: { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION || undefined, other: process.env.NEXT_PUBLIC_BING_VERIFICATION ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION } : undefined },
     openGraph: { siteName: "Dev+ Code", type: "website", locale: "en_IN", images: [DEFAULT_OG] },
   };
 }
