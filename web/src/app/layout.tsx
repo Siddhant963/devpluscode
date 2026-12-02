@@ -21,6 +21,9 @@ export function generateMetadata(): Metadata {
   };
 }
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
+// Google Tag Manager container. Production builds only, so local dev doesn't pollute analytics.
+const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || "GTM-MLJ78NHT";
+const GTM_ON = process.env.NODE_ENV === "production" && !!GTM_ID;
 
 // Runs before first paint so the saved/system theme is applied with no flash.
 const THEME_SCRIPT = `(function(){try{var p=localStorage.getItem("theme")||"system";var d=p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"}catch(e){document.documentElement.dataset.theme="dark"}})()`;
@@ -30,6 +33,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={inter.variable} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /></head>
       <body className="min-h-screen antialiased">
+        {GTM_ON && (
+          <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`} height="0" width="0" style={{ display: "none", visibility: "hidden" }} title="Google Tag Manager" /></noscript>
+        )}
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-100 focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg">Skip to content</a>
         <ScrollProgress />
         <Navbar />
@@ -37,6 +43,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Footer />
         <Cursor />
         <JsonLd data={[organizationLd(), websiteLd()]} />
+        {GTM_ON && (
+          <>
+            <Script id="gtm-init" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];window.dataLayer.push({"gtm.start":new Date().getTime(),event:"gtm.js"});`}</Script>
+            <Script src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} strategy="afterInteractive" />
+          </>
+        )}
         {GA_ID && indexingAllowed() && (
           <>
             <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
