@@ -1,6 +1,10 @@
+import dns from "node:dns";
 import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
 import { User } from "../src/models/User";
+
+// Some ISP/router resolvers refuse Atlas SRV lookups (querySrv ECONNREFUSED); use public DNS for this script.
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
 async function main() {
   const { MONGODB_URI, SEED_ADMIN_EMAIL, SEED_ADMIN_PASSWORD } = process.env;
