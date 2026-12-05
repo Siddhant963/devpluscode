@@ -1,9 +1,14 @@
+/**
+ * Leadership cards (founders and leads) rendered from lib/assets.
+ * Scope: Presentation only.
+ */
 import Image from "next/image";
 import { ASSETS } from "@/lib/assets";
 import { TEAM } from "@/lib/content";
 import { Reveal } from "./anim/Reveal";
 import { Tilt } from "./anim/Interactive";
 
+/** Team grid built from TEAM content. */
 export function Leadership() {
   return (
     <Reveal stagger={0.12} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">

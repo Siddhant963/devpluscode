@@ -1,7 +1,12 @@
+/**
+ * Site footer with navigation and social links.
+ * Scope: Presentation only.
+ */
 import Link from "next/link";
 import { SITE } from "@/lib/site";
 import { Logo } from "./Logo";
 
+/** Site footer with links and social icons. */
 export function Footer() {
   return (
     <footer className="mt-24 border-t border-border">

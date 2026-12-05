@@ -1,7 +1,12 @@
+/**
+ * Public /contact page hosting the contact form.
+ * Scope: Submission logic lives in ContactForm and /api/contact.
+ */
 import { ContactForm } from "@/components/ContactForm";
 import { SITE } from "@/lib/site";
 import { buildMetadata } from "@/lib/seo";
 export const metadata = buildMetadata({ title: "Contact Dev+ Code", path: "/contact", description: "Reach Dev+ Code for collaboration, college partnerships, sponsorship or volunteering. Based in Jabalpur, Madhya Pradesh, India." });
+/** Contact page wrapping ContactForm. */
 export default function Page() {
   return (
     <div className="mx-auto grid max-w-4xl gap-8 px-4 py-12 md:grid-cols-2">

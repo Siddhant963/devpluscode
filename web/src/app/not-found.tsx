@@ -1,7 +1,12 @@
+/**
+ * Custom 404 page.
+ * Scope: Presentation only.
+ */
 import Link from "next/link";
 
 export const metadata = { title: "Page not found", robots: { index: false, follow: false } };
 
+/** 404 page, noindex. */
 export default function NotFound() {
   return (
     <div className="mx-auto max-w-xl px-4 py-28 text-center">

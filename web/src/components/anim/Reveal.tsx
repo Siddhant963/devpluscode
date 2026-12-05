@@ -1,3 +1,7 @@
+/**
+ * Scroll-triggered reveal wrapper.
+ * Scope: Renders content visible without animation under reduced motion.
+ */
 "use client";
 import { useEffect, useRef } from "react";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";

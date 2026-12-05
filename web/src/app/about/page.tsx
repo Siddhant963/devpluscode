@@ -1,3 +1,7 @@
+/**
+ * Public /about page: community story and leadership.
+ * Scope: Static content only; no data fetching.
+ */
 import { Leadership } from "@/components/Leadership";
 import { Reveal } from "@/components/anim/Reveal";
 import { HISTORY, TEAM } from "@/lib/content";
@@ -7,6 +11,7 @@ import { JsonLd } from "@/components/JsonLd";
 
 export const metadata = buildMetadata({ title: "About Dev+ Code: Our Story, Founders & Journey", path: "/about", description: "Dev+ Code is a developer and technology community started in 2022 at Shri Ram Group of Institutions, Jabalpur. Meet our founders and see our journey." });
 
+/** About page (server component). */
 export default function About() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-12">

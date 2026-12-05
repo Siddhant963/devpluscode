@@ -1,3 +1,7 @@
+/**
+ * POST /api/admin/events/:id/checkin: marks a confirmed registration as attended (once only) and writes an audit entry.
+ * Scope: Requires the events:checkin permission; does not create registrations.
+ */
 import { z } from "zod";
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";

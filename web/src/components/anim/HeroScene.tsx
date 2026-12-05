@@ -1,3 +1,7 @@
+/**
+ * Lazy three.js hero scene (particle network).
+ * Scope: Pauses offscreen, disposes GPU resources on unmount, static frame under reduced motion.
+ */
 "use client";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";

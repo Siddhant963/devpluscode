@@ -1,3 +1,7 @@
+/**
+ * POST /api/contact: validates and stores a contact inquiry.
+ * Scope: does not send email.
+ */
 import { z } from "zod";
 import { connectDB } from "@/lib/db";
 import { handle, json } from "@/lib/http";

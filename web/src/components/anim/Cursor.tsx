@@ -1,3 +1,7 @@
+/**
+ * Desktop-only cursor follower.
+ * Scope: Disabled for touch devices and reduced motion; never hides the native cursor.
+ */
 "use client";
 import { useEffect, useRef } from "react";
 import { gsap, isFinePointer, prefersReducedMotion } from "@/lib/gsap";

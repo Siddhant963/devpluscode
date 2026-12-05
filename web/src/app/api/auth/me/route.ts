@@ -1,3 +1,7 @@
+/**
+ * GET /api/auth/me: returns the signed-in user, or null.
+ * Scope: Read-only.
+ */
 import { getUser } from "@/lib/auth";
 import { handle, json } from "@/lib/http";
 

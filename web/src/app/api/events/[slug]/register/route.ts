@@ -1,29 +1,32 @@
-import { z } from "zod";
-import QRCode from "qrcode";
+/**
+ * Public registration endpoint: POST /api/events/[slug]/register (no login needed).
+ *
+ * Responsibilities: per-IP rate limit, honeypot, zod validation (400 with per-field issues), call the service,
+ * return 201 { regId, status, emailStatus }. Errors map via `handle()` (404/409/429).
+ * Deliberately does NOT cancel registrations (the old DELETE was removed) or hold business rules.
+ */
 import { connectDB } from "@/lib/db";
-import { requireUser } from "@/lib/auth";
+import { getMailer } from "@/lib/deps";
 import { handle, json } from "@/lib/http";
 import { rateLimit } from "@/lib/rateLimit";
-import { registerForEvent, cancelRegistration } from "@/services/registration";
+import { registrationInput } from "@/lib/schemas";
+import { newRegId } from "@/services/rules";
+import { registerAndNotify } from "@/services/registration";
 
-const body = z.object({ answers: z.record(z.string(), z.string().max(1000)).default({}) });
+/** Registrations allowed per IP per minute: generous for shared college networks, tight for scripts. */
+const MAX_PER_MINUTE = 10;
 
 export const POST = handle(async (req: Request, ctx: { params: Promise<{ slug: string }> }) => {
-  rateLimit(req, "register", 20);
-  const user = await requireUser();
+  rateLimit(req, "register", MAX_PER_MINUTE);
+  const body: unknown = await req.json().catch(() => ({}));
+  const honeypot = (body as { website?: unknown } | null)?.website;
+  if (typeof honeypot === "string" && honeypot !== "") {
+    // Bots get a believable success so they do not adapt; nothing is saved or mailed.
+    return json({ regId: newRegId(), status: "confirmed", emailStatus: "skipped" }, 201);
+  }
+  const registration = registrationInput.parse(body);
   const { slug } = await ctx.params;
-  const { answers } = body.parse(await req.json().catch(() => ({})));
   await connectDB();
-  const reg = await registerForEvent(slug, user, answers);
-  // QR encodes only the registration ID; check-in is authorised server-side.
-  const qr = reg.status === "confirmed" ? await QRCode.toDataURL(reg.regId, { margin: 1, width: 240 }) : null;
-  return json({ regId: reg.regId, status: reg.status, qr }, 201);
-});
-
-export const DELETE = handle(async (req: Request) => {
-  const user = await requireUser();
-  const { regId } = z.object({ regId: z.string().min(4).max(30) }).parse(await req.json());
-  await connectDB();
-  await cancelRegistration(regId, user._id);
-  return json({ ok: true });
+  const { reg, emailStatus } = await registerAndNotify({ slug, registration }, { mailer: getMailer() });
+  return json({ regId: reg.regId, status: reg.status, emailStatus }, 201);
 });

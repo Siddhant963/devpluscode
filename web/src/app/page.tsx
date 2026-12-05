@@ -1,7 +1,11 @@
+/**
+ * Home page: hero, upcoming events, stats, leadership.
+ * Scope: Stats are hard-coded until a settings collection exists.
+ */
 import Link from "next/link";
 import { connectDB } from "@/lib/db";
-import { Event } from "@/models/Event";
-import { EventCard } from "@/components/EventCard";
+import { UpcomingEvents } from "@/components/UpcomingEvents";
+import { listUpcoming } from "@/services/events";
 import { HeroBackground } from "@/components/anim/HeroBackground";
 import { Reveal } from "@/components/anim/Reveal";
 import { Counter } from "@/components/anim/Counter";
@@ -22,12 +26,13 @@ const KEYWORDS = ["LEARN", "BUILD", "AUTOMATE", "INNOVATE", "CONNECT", "GROW"];
 
 export const dynamic = "force-dynamic";
 
+/** Home page (server component): hero, upcoming events and club sections. */
 export default async function Home() {
   let upcoming: Record<string, unknown>[] = [];
   try {
     await connectDB();
     upcoming = JSON.parse(JSON.stringify(
-      await Event.find({ status: "published", startsAt: { $gte: new Date() } }).sort({ startsAt: 1 }).limit(8).lean()));
+      (await listUpcoming()).slice(0, 8)));
   } catch { /* database not configured: render without events */ }
 
   return (
@@ -86,7 +91,7 @@ export default async function Home() {
 
       {/* 4. What we explore */}
       <section className="mx-auto mt-28 max-w-6xl px-4">
-        <h2 className="text-3xl font-bold">What we explore</h2>
+        <Reveal><h2 className="text-3xl font-bold">What we explore</h2></Reveal>
         <HorizontalScroller label="Technologies" className="mt-6">
           {TECH.map(([t, d]) => (
             <article key={t} className="card w-64 p-5 transition-colors hover:border-accent">
@@ -102,21 +107,15 @@ export default async function Home() {
       {/* 5. Upcoming events */}
       <section className="mx-auto mt-28 max-w-6xl px-4">
         <div className="flex items-end justify-between">
-          <h2 className="text-3xl font-bold">Upcoming events</h2>
+          <Reveal><h2 className="text-3xl font-bold">Upcoming events</h2></Reveal>
           <Link href="/events" className="text-sm text-accent hover:underline">View all</Link>
         </div>
-        {upcoming.length ? (
-          <HorizontalScroller label="Upcoming events" className="mt-6">
-            {upcoming.map((e) => <div key={String(e._id)} className="w-80 *:h-full"><EventCard e={e as never} /></div>)}
-          </HorizontalScroller>
-        ) : (
-          <p className="card mt-6 p-8 text-center text-muted">No upcoming events announced yet. Follow us on Instagram and LinkedIn for updates.</p>
-        )}
+        <UpcomingEvents items={upcoming as never} />
       </section>
 
       {/* 8. Journey */}
       <section className="mx-auto mt-28 max-w-6xl px-4">
-        <h2 className="text-3xl font-bold">Our journey</h2>
+        <Reveal><h2 className="text-3xl font-bold">Our journey</h2></Reveal>
         <HorizontalScroller label="Community timeline" className="mt-6">
           {HISTORY.map((h, i) => (
             <article key={h.title} className="card relative w-72 p-5">
@@ -130,7 +129,7 @@ export default async function Home() {
 
       {/* 9. Leadership */}
       <section className="mx-auto mt-28 max-w-6xl px-4">
-        <h2 className="mb-6 text-3xl font-bold">Leadership team</h2>
+        <Reveal className="mb-6"><h2 className="text-3xl font-bold">Leadership team</h2></Reveal>
         <Leadership />
       </section>
 

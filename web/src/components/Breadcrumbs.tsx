@@ -1,7 +1,12 @@
+/**
+ * Visible breadcrumb trail plus BreadcrumbList JSON-LD.
+ * Scope: Presentation only.
+ */
 import Link from "next/link";
 import { JsonLd } from "./JsonLd";
 import { breadcrumbLd } from "@/lib/seo";
 
+/** Visible breadcrumb trail plus BreadcrumbList JSON-LD. @param items ordered {name, path}. */
 export function Breadcrumbs({ items }: { items: { name: string; path: string }[] }) {
   const all = [{ name: "Home", path: "/" }, ...items];
   return (

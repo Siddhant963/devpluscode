@@ -1,3 +1,7 @@
+/**
+ * POST /api/auth/signup: creates a member account and signs it in.
+ * Scope: Rate limited; always creates role=member, a role can never be chosen by the caller.
+ */
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { connectDB } from "@/lib/db";

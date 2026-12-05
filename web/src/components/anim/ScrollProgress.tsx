@@ -1,7 +1,12 @@
+/**
+ * Thin page scroll-progress bar.
+ * Scope: Disabled under reduced motion.
+ */
 "use client";
 import { useEffect, useRef } from "react";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 
+/** Thin scroll progress bar; disabled under reduced motion. */
 export function ScrollProgress() {
   const bar = useRef<HTMLDivElement>(null);
   useEffect(() => {

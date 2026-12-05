@@ -1,3 +1,9 @@
+/**
+ * Unit tests for registration rules (src/services/rules.ts) and the RBAC `can` helper.
+ *
+ * Covers: event open/closed checks, answer validation, registration id format, role permissions.
+ * Deliberately does NOT touch the database or HTTP layer.
+ */
 import { describe, it, expect } from "vitest";
 import { assertOpen, checkAnswers, newRegId } from "../src/services/rules";
 import { can } from "../src/lib/rbac";

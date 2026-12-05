@@ -1,3 +1,7 @@
+/**
+ * Pointer-driven effects (Magnetic, Tilt) for desktop.
+ * Scope: No-ops for touch and reduced motion.
+ */
 "use client";
 import { useRef } from "react";
 import { gsap, isFinePointer, prefersReducedMotion } from "@/lib/gsap";

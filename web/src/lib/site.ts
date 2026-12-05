@@ -1,3 +1,7 @@
+/**
+ * Static site constants: name, tagline, social links and navigation.
+ * Scope: No logic.
+ */
 export const SITE = {
   name: "Dev+ Code",
   tagline: "Learn. Build. Automate. Grow.",

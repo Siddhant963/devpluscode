@@ -1,3 +1,7 @@
+/**
+ * One-off CLI that creates the first admin user from SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD.
+ * Scope: Idempotent bootstrap only; does not manage users afterwards.
+ */
 import dns from "node:dns";
 import bcrypt from "bcryptjs";
 import mongoose from "mongoose";

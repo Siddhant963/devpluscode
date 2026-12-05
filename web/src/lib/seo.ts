@@ -1,3 +1,7 @@
+/**
+ * Central SEO configuration: absolute URLs, indexing policy, metadata and JSON-LD builders.
+ * Scope: does not render anything.
+ */
 import type { Metadata } from "next";
 import { SITE } from "./site";
 import { ASSETS } from "./assets";
@@ -5,8 +9,10 @@ import { TEAM } from "./content";
 
 /** Public base URL (no trailing slash). Set APP_URL to the real domain in production. */
 const PROD_URL = "https://www.devpluscode.com";
+/** Public base URL without trailing slash: APP_URL, else the production domain (prod) or localhost (dev). Pure, reads env. */
 export const siteUrl = () =>
   (process.env.APP_URL || (process.env.NODE_ENV === "production" ? PROD_URL : "http://localhost:3000")).replace(/\/$/, "");
+/** Makes an absolute URL from a site path. @param path with or without leading slash. @returns full URL. */
 export const abs = (path: string) => `${siteUrl()}${path.startsWith("/") ? path : `/${path}`}`;
 
 /** Indexing is ON by default for any real (non-localhost) APP_URL. Set SEO_INDEXING=false to block crawlers (e.g. staging). */
@@ -15,6 +21,10 @@ export const indexingAllowed = () => process.env.SEO_INDEXING !== "false" && !/l
 // TODO: replace with a designed 1200x630 social image; the supplied logo is only 200x200.
 export const DEFAULT_OG = { url: abs(ASSETS.logo.src), width: ASSETS.logo.width, height: ASSETS.logo.height, alt: ASSETS.logo.alt };
 
+/**
+ * Builds Next.js page metadata: canonical URL, OpenGraph, Twitter card, optional noindex.
+ * @param o title, description, path (canonical), optional image URL, noindex flag, OG type. @returns Metadata. Pure.
+ */
 export function buildMetadata(o: { title: string; description: string; path: string; image?: string; noindex?: boolean; type?: "website" | "article" }): Metadata {
   const image = o.image ? { url: o.image, alt: o.title } : DEFAULT_OG;
   return {
@@ -28,6 +38,7 @@ export function buildMetadata(o: { title: string; description: string; path: str
 }
 
 /* ---------- JSON-LD builders (only real, supplied facts) ---------- */
+/** JSON-LD Organization object for the club (founders derived from TEAM). Pure. */
 export const organizationLd = () => ({
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -44,16 +55,19 @@ export const organizationLd = () => ({
   founder: TEAM.filter((m) => m.role === "Founder").map((m) => ({ "@type": "Person", name: m.name })),
 });
 
+/** JSON-LD WebSite object linked to the Organization. Pure. */
 export const websiteLd = () => ({
   "@context": "https://schema.org", "@type": "WebSite", "@id": abs("/#website"),
   name: SITE.name, url: abs("/"), publisher: { "@id": abs("/#organization") }, inLanguage: "en-IN",
 });
 
+/** JSON-LD BreadcrumbList. @param items ordered trail of {name, path}. Pure. */
 export const breadcrumbLd = (items: { name: string; path: string }[]) => ({
   "@context": "https://schema.org", "@type": "BreadcrumbList",
   itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: abs(it.path) })),
 });
 
+/** JSON-LD Person for a team member. @param m entry from TEAM. Pure. */
 export const personLd = (m: (typeof TEAM)[number]) => ({
   "@context": "https://schema.org", "@type": "Person", name: m.name, jobTitle: `${m.role}, ${SITE.name}`,
   image: abs(ASSETS.team[m.key].src), worksFor: { "@id": abs("/#organization") },

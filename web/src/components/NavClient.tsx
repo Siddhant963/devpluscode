@@ -1,3 +1,7 @@
+/**
+ * Client part of the navbar: active link, mobile drawer, theme toggle.
+ * Scope: Receives the session user from the server Navbar.
+ */
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -9,7 +13,8 @@ import { LogoutButton } from "./LogoutButton";
 import { ThemeToggle } from "./ThemeToggle";
 import { Magnetic } from "./anim/Interactive";
 
-export function NavClient({ loggedIn }: { loggedIn: boolean }) {
+/** Interactive nav (mobile menu, active link). @param loggedIn switches Login/Logout links. @param isAdmin shows the Admin link. */
+export function NavClient({ loggedIn, isAdmin = false }: { loggedIn: boolean; isAdmin?: boolean }) {
   const path = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -28,7 +33,12 @@ export function NavClient({ loggedIn }: { loggedIn: boolean }) {
   }, [open]);
 
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
-  const auth = loggedIn ? <LogoutButton /> : (
+  const auth = loggedIn ? (
+    <>
+      {isAdmin && <Link className="btn-primary" href="/admin/events" onClick={() => setOpen(false)}>Admin</Link>}
+      <LogoutButton />
+    </>
+  ) : (
     <>
       <Link className="btn-ghost" href="/login">Log in</Link>
       <Magnetic><Link className="btn-primary" href="/signup">Join Community</Link></Magnetic>

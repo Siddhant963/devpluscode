@@ -1,3 +1,7 @@
+/**
+ * Animated number counter that runs once when scrolled into view.
+ * Scope: Shows the final value immediately under reduced motion.
+ */
 "use client";
 import { useEffect, useRef } from "react";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";

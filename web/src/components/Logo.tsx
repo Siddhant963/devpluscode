@@ -1,3 +1,7 @@
+/**
+ * Brand logo component using the supplied asset.
+ * Scope: Presentation only.
+ */
 import Image from "next/image";
 import { ASSETS } from "@/lib/assets";
 

@@ -1,3 +1,8 @@
+/**
+ * Unit tests for SEO helpers (src/lib/seo.ts): absolute URLs, indexing switch, metadata and JSON-LD builders.
+ *
+ * Deliberately pure: env vars are set per test, no network or rendering.
+ */
 import { describe, it, expect, beforeEach } from "vitest";
 import { abs, eventLd, organizationLd, breadcrumbLd, indexingAllowed, buildMetadata } from "../src/lib/seo";
 

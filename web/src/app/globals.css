@@ -67,7 +67,32 @@ body::before { /* ambient light */
 @utility gradient-text { @apply bg-linear-to-r from-accent via-accent-2 to-accent-3 bg-clip-text text-transparent; }
 @utility no-scrollbar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
 
+/* ---- Motion. Only transform, opacity and box-shadow are animated (compositor-friendly, no layout cost). ---- */
+.card-hover { transition: transform .25s ease, box-shadow .25s ease; }
+.card-hover:hover, .card-hover:focus-within { transform: translateY(-4px); box-shadow: var(--shadow), var(--glow); }
+.btn { transition: transform .2s ease, box-shadow .2s ease, opacity .2s ease; }
+.btn:hover:not(:disabled) { transform: translateY(-1px); }
+.btn:active:not(:disabled) { transform: translateY(0) scale(.98); }
+.btn:focus-visible { box-shadow: var(--glow); }
+
+/* Registration dialog: fade + scale. allow-discrete keeps it rendered (display) until the exit finishes. */
+.reg-dialog { opacity: 0; transform: scale(.96); transition: opacity .2s ease, transform .2s ease, overlay .2s allow-discrete, display .2s allow-discrete; }
+.reg-dialog[open] { opacity: 1; transform: scale(1); }
+.reg-dialog::backdrop { opacity: 0; transition: opacity .2s ease, overlay .2s allow-discrete, display .2s allow-discrete; }
+.reg-dialog[open]::backdrop { opacity: 1; }
+@starting-style {
+  .reg-dialog[open] { opacity: 0; transform: scale(.96); }
+  .reg-dialog[open]::backdrop { opacity: 0; }
+}
+
+/* Page transition (React <ViewTransition> in app/template.tsx): short crossfade. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+
+/* Single switch for every motion rule above: content shows immediately, nothing animates. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  .card-hover:hover, .card-hover:focus-within, .btn:hover:not(:disabled), .btn:active:not(:disabled) { transform: none; }
+  .reg-dialog, .reg-dialog::backdrop { transition: none; }
+  ::view-transition-group(*), ::view-transition-image-pair(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

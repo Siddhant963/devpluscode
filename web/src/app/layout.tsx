@@ -1,3 +1,7 @@
+/**
+ * Root layout: fonts, theme bootstrap, navbar, footer, analytics and global SEO metadata.
+ * Scope: Holds no page-specific content.
+ */
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -11,6 +15,7 @@ import { DEFAULT_OG, indexingAllowed, organizationLd, siteUrl, websiteLd } from 
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
+/** Site-wide default metadata (title template, OG, icons). */
 export function generateMetadata(): Metadata {
   return {
     metadataBase: new URL(siteUrl()),
@@ -29,6 +34,7 @@ const GTM_ON = process.env.NODE_ENV === "production" && !!GTM_ID;
 // Runs before first paint so the saved/system theme is applied with no flash.
 const THEME_SCRIPT = `(function(){try{var p=localStorage.getItem("theme")||"system";var d=p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light"}catch(e){document.documentElement.dataset.theme="dark"}})()`;
 
+/** Root layout: fonts, theme bootstrap, navbar, footer and global JSON-LD. @param children the page. */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>

@@ -1,3 +1,7 @@
+/*
+ * Static community content (team members) shown on the About page.
+ * Responsibilities: hold plain data only. Does NOT fetch from a database or contain rendering logic.
+ */
 import type { TeamKey } from "./assets";
 
 // Facts only from the community's own brief. No dates, winners or numbers were supplied, so none are shown.

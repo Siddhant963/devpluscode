@@ -1,6 +1,11 @@
+/**
+ * Client contact form posting to /api/contact with inline success and error states.
+ * Scope: Validation is repeated server-side.
+ */
 "use client";
 import { useState } from "react";
 
+/** Contact form posting to /api/contact; shows success or server error. */
 export function ContactForm() {
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
   const [error, setError] = useState("");

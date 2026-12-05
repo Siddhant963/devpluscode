@@ -1,9 +1,12 @@
+/**
+ * Public event detail page (/events/:slug) with SEO metadata, JSON-LD and the registration entry point.
+ * Scope: Only published events are shown; unknown slugs 404.
+ */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connectDB } from "@/lib/db";
-import { getUser } from "@/lib/auth";
 import { Event } from "@/models/Event";
-import { RegisterPanel } from "@/components/RegisterPanel";
+import { RegisterModal } from "@/components/RegisterModal";
 import { regStatus } from "@/components/EventCard";
 import { buildMetadata, eventLd } from "@/lib/seo";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -18,6 +21,7 @@ async function load(slug: string) {
   return e ? JSON.parse(JSON.stringify(e)) : null;
 }
 
+/** Per-event metadata; 404 metadata when the event is not published. @param params route params (slug). */
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { slug } = await params;
   const e = await load(slug).catch(() => null);
@@ -25,18 +29,19 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   return buildMetadata({ title: e.title, description: String(e.description).slice(0, 160), path: `/events/${e.slug}`, image: e.coverImage, type: "article" });
 }
 
+/** Public event detail page with registration modal; calls notFound() for unknown/unpublished slugs. */
 export default async function EventPage({ params }: P) {
   const { slug } = await params;
   const e = await load(slug).catch(() => null);
   if (!e) notFound();
-  const user = await getUser().catch(() => null);
-  const status = regStatus(e);
+  const past = new Date(e.startsAt) < new Date();
+  const status = past ? "Closed" : regStatus(e);
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-12">
       <Breadcrumbs items={[{ name: "Events", path: "/events" }, { name: e.title, path: `/events/${e.slug}` }]} />
       <JsonLd data={eventLd(e)} />
-      <span className="rounded-full border border-accent/40 px-2.5 py-0.5 text-xs capitalize text-accent">{e.category}</span>{new Date(e.startsAt) < new Date() && <span className="ml-2 rounded-full border border-border px-2.5 py-0.5 text-xs text-muted">Past event</span>}
+      <span className="rounded-full border border-accent/40 px-2.5 py-0.5 text-xs capitalize text-accent">{e.category}</span>{past && <span className="ml-2 rounded-full border border-border px-2.5 py-0.5 text-xs text-muted">Past event</span>}
       <h1 className="mt-3 text-3xl font-bold">{e.title}</h1>
       <p className="mt-2 text-muted">
         {new Date(e.startsAt).toLocaleString("en-IN", { dateStyle: "full", timeStyle: "short" })} · <span className="capitalize">{e.mode}</span>{e.venue ? ` · ${e.venue}` : ""}
@@ -61,8 +66,9 @@ export default async function EventPage({ params }: P) {
       <section className="card mt-10 p-6">
         <h2 className="text-xl font-semibold">Registration</h2>
         <p className="mt-1 text-sm text-muted">Status: {status}{e.registrationDeadline && ` · Deadline ${new Date(e.registrationDeadline).toLocaleDateString("en-IN", { dateStyle: "medium" })}`}</p>
-        {status === "Closed" ? <p className="mt-4 text-sm">Registration is closed for this event.</p>
-          : <RegisterPanel slug={e.slug} loggedIn={!!user} fields={e.customFields ?? []} />}
+        {past ? <p className="mt-4 text-sm">This event has already taken place.</p>
+          : status === "Closed" ? <p className="mt-4 text-sm">Registration is closed for this event.</p>
+          : <div className="mt-4"><RegisterModal slug={e.slug} title={e.title} /></div>}
       </section>
     </article>
   );

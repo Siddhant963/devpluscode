@@ -1,7 +1,13 @@
+/**
+ * Client form shared by login and signup; posts to /api/auth/* and redirects on success.
+ * Scope: No session handling beyond the API call.
+ */
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { can, type Role } from "@/lib/rbac";
 
+/** Login/signup form posting JSON to /api/auth/*. @param mode which form to render. Shows server errors inline. */
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
   const [error, setError] = useState("");
@@ -14,7 +20,8 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     const data = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) return setError(data.issues?.[0]?.message ?? data.error ?? "Something went wrong");
-    router.push("/events"); router.refresh();
+    // Event managers and admins land on the admin area; the server still enforces permissions.
+    router.push(can(data.role as Role, "events:write") ? "/admin/events" : "/events"); router.refresh();
   }
 
   return (

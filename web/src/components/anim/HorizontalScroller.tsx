@@ -1,3 +1,7 @@
+/**
+ * Horizontally scrolling rail with drag, arrow buttons and keyboard support.
+ * Scope: Presentation only.
+ */
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";

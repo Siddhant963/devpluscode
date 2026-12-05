@@ -1,3 +1,7 @@
+/**
+ * POST /api/auth/login: verifies credentials, sets the session cookie.
+ * Scope: Rate limited; never reveals which of email/password was wrong.
+ */
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { connectDB } from "@/lib/db";

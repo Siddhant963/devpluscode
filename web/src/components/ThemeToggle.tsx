@@ -1,3 +1,7 @@
+/**
+ * Dark/light/system theme switch persisted in localStorage.
+ * Scope: Initial theme is applied by the no-flash script in the root layout.
+ */
 "use client";
 import { useEffect, useSyncExternalStore } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
@@ -6,6 +10,7 @@ type Pref = "system" | "light" | "dark";
 const ORDER: Pref[] = ["system", "light", "dark"];
 const EVT = "dpc-theme";
 
+/** Applies a theme preference to <html> and persists it. @param pref "system" | "light" | "dark". Side effect: DOM + localStorage. */
 export function applyTheme(pref: Pref) {
   const dark = pref === "dark" || (pref === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
@@ -16,6 +21,7 @@ function subscribe(cb: () => void) {
   return () => { removeEventListener(EVT, cb); removeEventListener("storage", cb); };
 }
 
+/** Button cycling system -> light -> dark. Client component. */
 export function ThemeToggle() {
   const pref = useSyncExternalStore(subscribe, read, () => "system" as Pref);
 
