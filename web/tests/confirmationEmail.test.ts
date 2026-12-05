@@ -48,3 +48,17 @@ describe("buildConfirmationEmail", () => {
     expect(() => buildConfirmationEmail({ ...ev, startsAt: new Date("x") }, reg)).toThrow(RangeError);
   });
 });
+
+describe("buildConfirmationEmail template", () => {
+  it("shows the logo, animated header and a link to the event page", () => {
+    const m = buildConfirmationEmail({ ...ev, slug: "ai-workshop" }, reg);
+    expect(m.html).toContain("https://www.devpluscode.com/brand/logo.jpg");
+    expect(m.html).toContain("https://www.devpluscode.com/email/header.gif");
+    expect(m.html).toContain('href="https://www.devpluscode.com/events/ai-workshop"');
+    expect(m.html).toContain("REGISTRATION CONFIRMED");
+  });
+  it("links to the events list without a slug and cannot be broken out of by a hostile one", () => {
+    expect(buildConfirmationEmail(ev, reg).html).toContain('href="https://www.devpluscode.com/events"');
+    expect(buildConfirmationEmail({ ...ev, slug: '"><script>' }, reg).html).not.toContain("<script>");
+  });
+});

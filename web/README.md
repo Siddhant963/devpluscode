@@ -61,3 +61,8 @@ Layers point inwards: pages and API routes (`src/app`) -> use cases (`src/servic
 confirmation email) -> infrastructure (`src/models`, `src/lib`: MongoDB, Cloudinary, SMTP). Pure rules in
 `src/services/rules.ts` and the ports in `src/services/ports.ts` keep business logic free of framework code. Full
 detail, data model, API contracts and ADRs: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Known gaps: [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md).
+
+## Confirmation email template
+
+The HTML lives in `src/services/confirmationEmail.ts`. Its animated banner is `public/email/header.gif`, rebuilt with
+`node scripts/make-email-header.js`. Images load from https://www.devpluscode.com, so deploy after changing them.
